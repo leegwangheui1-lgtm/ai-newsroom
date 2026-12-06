@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 3줄 뉴스룸 — 창업·중소기업</title>
+  <!-- 폰 브라우저 주소창 색을 사이트 배경색과 맞춤 -->
+  <meta name="theme-color" content="#faf8f3">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- 경제 정책 페이지와 화면 틀이 완전히 같고, data-page 값만 "issue"로 다름
+     → script.js가 news.json 안의 "issue" 목록을 골라 그림 -->
+<body data-page="issue">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">AI <span>3줄</span> 뉴스룸</a>
+      <nav>
+        <ul class="nav">
+          <li><a href="index.html">홈</a></li>
+          <li><a href="economy.html">경제 정책</a></li>
+          <li><a href="issue.html" class="active">창업·중소기업</a></li>
+          <li><a href="about.html">작동 원리</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <h1>창업·중소기업</h1>
+      <span class="updated" id="updated">불러오는 중...</span>
+    </div>
+
+    <!-- 창업·중소기업 카드가 들어갈 상자 -->
+    <section class="card-list" id="card-list"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>만든 사람: 이광희 · 웹프로그래밍 기말 프로젝트</p>
+      <p>데이터 출처: 공공데이터포털 — 재정경제부 보도자료(공공누리 제1유형), 중소벤처기업부 보도자료</p>
+      <p class="footer-warning">AI 요약은 틀릴 수 있으니 원문을 확인하세요.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+/* =========================================================
+   AI 3줄 뉴스룸 — 공통 스타일 (모든 페이지가 이 파일 하나를 함께 씀)
+   ========================================================= */
+
+/* [핵심 1] 색과 크기를 변수로 모아 두기
+   → 색을 바꾸고 싶으면 여기 한 곳만 고치면 사이트 전체가 바뀜 */
+:root {
+  --paper: #faf8f3;      /* 배경: 신문지 느낌의 미색 */
+  --ink: #1f1f1f;        /* 본문 글자색 */
+  --muted: #6b6b6b;      /* 날짜·출처처럼 덜 중요한 글자 */
+  --line: #ddd8cc;       /* 구분선 */
+  --accent: #b3261e;     /* 강조색(로고, 현재 메뉴, 버튼) */
+  --card: #ffffff;       /* 카드 배경 */
+  --radius: 10px;        /* 모서리 둥글기 */
+  --max-width: 1080px;   /* 내용이 너무 넓게 퍼지지 않도록 최대 폭 */
+}
+
+/* 기본값 초기화: 브라우저마다 다른 여백을 없애고, 크기 계산을 쉽게 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  line-height: 1.6;
+  /* [폰 최적화] 한글이 "씁 / 니다"처럼 단어 중간에서 끊기지 않게 단어 단위로 줄바꿈 */
+  word-break: keep-all;
+  overflow-wrap: break-word; /* 단, 아주 긴 영어·주소는 넘치지 않도록 중간에서라도 끊기 */
+  /* [폰 최적화] 아이폰이 가로로 돌릴 때 글자를 멋대로 키우지 않게 고정 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* [핵심 2] 푸터를 항상 화면 맨 아래에 붙이기
+     → body를 세로 flex로 만들고, main이 남는 공간을 모두 차지하게 함 */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1; /* 남는 세로 공간을 main이 가져감 → 푸터가 아래로 밀림 */
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;   /* 가운데 정렬 */
+  padding: 24px 20px 48px;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------------- 상단 메뉴(헤더) ---------------- */
+.site-header {
+  border-bottom: 3px double var(--ink); /* 신문 1면처럼 두 줄 선 */
+  background: var(--paper);
+}
+
+.header-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 14px 20px;
+  /* 로고는 왼쪽, 메뉴는 오른쪽에 나란히 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; /* 화면이 좁으면 메뉴가 다음 줄로 내려감 */
+  gap: 12px;
+}
+
+.logo {
+  font-family: "Nanum Myeongjo", "Batang", serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -0.5px;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav a {
+  /* [폰 최적화] 손가락으로 누르기 쉽도록 높이를 최소 44px로
+     (애플·구글이 권장하는 터치 영역 크기) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.nav a:hover {
+  background: #eee9dd;
+}
+
+/* [핵심 3] 지금 보고 있는 페이지의 메뉴 표시
+   → 각 HTML에서 현재 메뉴에 class="active"를 붙여 둠 */
+.nav a.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------------- 페이지 제목 줄 ---------------- */
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: "Nanum Myeongjo", "Batang", serif;
+  font-size: 1.8rem;
+}
+
+.updated {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  margin: 28px 0 12px;
+}
+
+/* ---------------- 뉴스 카드 목록 ---------------- */
+/* [핵심 4] 카드를 격자(grid)로 배치
+   → auto-fill + minmax: 카드 최소 폭 260px을 지키면서
+     화면 폭에 맞게 한 줄에 3개, 2개, 1개로 알아서 바뀜 */
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  /* 카드 안을 세로로 쌓고, 버튼은 항상 카드 맨 아래로 */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-category {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+/* "AI 요약" 표시 — 기획서 5장: AI 요약 오류에 대한 대응 */
+.ai-badge {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3e3e1;
+  color: var(--accent);
+}
+
+.card-summary {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.93rem;
+}
+
+.card-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* [원문 보기]와 [공감] 버튼을 한 줄에 나란히, 항상 카드 맨 아래에 */
+.card-actions {
+  margin-top: auto; /* 위의 내용 길이와 상관없이 카드 맨 아래로 밀기 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.like-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.like-btn:hover {
+  border-color: var(--accent);
+}
+
+/* 이미 공감한 버튼은 강조색으로 */
+.like-btn.liked {
+  border-color: var(--accent);
+  background: #f3e3e1;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.card-link {
+  /* [폰 최적화] 버튼도 터치 영역 44px 확보 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.card-link:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* 데이터를 못 불러왔을 때 보여 줄 안내 상자 */
+.notice {
+  padding: 16px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+/* ---------------- 작동 원리(about) 페이지 ---------------- */
+/* 구조도: 상자 4개를 화살표로 이어 붙인 모양 */
+.flow {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.flow-box {
+  flex: 1 1 180px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  text-align: center;
+}
+
+.flow-box strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.flow-box small {
+  color: var(--muted);
+}
+
+/* 결과물인 news.json 상자만 강조 */
+.flow-box.highlight {
+  border: 2px solid var(--accent);
+}
+
+.flow-arrow {
+  align-self: center;
+  color: var(--muted);
+  font-size: 1.3rem;
+}
+
+.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+
+.tech-table th,
+.tech-table td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.tech-table th {
+  background: #f1ede3;
+  width: 30%;
+}
+
+/* ---------------- 하단 정보(푸터) ---------------- */
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.footer-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 18px 20px;
+}
+
+.footer-inner p {
+  margin: 2px 0;
+}
+
+.footer-warning {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 키보드(Tab)로 이동할 때 지금 어디에 있는지 테두리로 보여 주기 */
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* [핵심 5] 휴대폰처럼 좁은 화면(600px 이하)에서만 적용되는 규칙 */
+@media (max-width: 600px) {
+  /* [폰 최적화] 스크롤을 내려도 메뉴가 화면 위에 붙어 있게(sticky)
+     → 긴 기사 목록을 내려 읽다가도 바로 다른 메뉴로 이동 가능 */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10; /* 카드보다 위에 보이도록 */
+  }
+  .header-inner {
+    flex-direction: column; /* 로고 위, 메뉴 아래로 쌓기 */
+    gap: 4px;
+    padding: 8px 12px 6px;
+  }
+  .logo {
+    font-size: 1.2rem; /* 고정된 메뉴가 화면을 너무 많이 가리지 않게 로고를 작게 */
+  }
+  /* 메뉴 4개를 같은 너비로 4칸 나누기 → 탭처럼 보이고 누르기 쉬움 */
+  .nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .nav a {
+    padding: 6px 4px;
+    font-size: 0.95rem;
+  }
+  main {
+    padding: 16px 14px 32px; /* 폰에서는 좌우 여백을 줄여 글자 공간 확보 */
+  }
+  .page-head h1 {
+    font-size: 1.5rem;
+  }
+  .card {
+    padding: 16px;
+  }
+  /* [폰 최적화] [원문 보기] 버튼을 카드 너비 가득 → 엄지로 누르기 쉬움 */
+  .card-link {
+    align-self: stretch;
+  }
+  .tech-table th,
+  .tech-table td {
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+  /* 좁은 화면에서는 구조도 화살표를 아래 방향으로 */
+  .flow {
+    flex-direction: column;
+  }
+  .flow-arrow {
+    transform: rotate(90deg);
+  }
+  /* 세로로 쌓으면 flex-basis 180px이 '높이'로 바뀌어 상자가 길어짐
+     → 폰에서는 내용만큼만 높이를 갖도록 flex를 꺼 줌 */
+  .flow-box {
+    flex: none;
+  }
+}
