@@ -47,6 +47,7 @@ function likeIdFor(link) {
 }
 
 // 모든 공감 수를 한 번에 읽기 (likes 모음의 문서 목록 가져오기)
+// [내 설명] 파이어베이스(Firestore)에서 기사별 공감 수를 한 번에 불러온다.
 async function loadLikeCounts() {
   if (!LIKE_ENABLED) return;
   try {
@@ -63,6 +64,7 @@ async function loadLikeCounts() {
 }
 
 // 공감 수를 서버에서 +1 하기 (increment: 동시에 여러 명이 눌러도 숫자가 꼬이지 않음)
+// [내 설명] 공감 버튼을 누르면 Firestore에 '이 기사 공감 +1'을 보낸다. 누적된 숫자는 Firestore에 저장된다.
 async function sendLike(id) {
   const response = await fetch(FIRESTORE_DOCS + ":commit?key=" + FIREBASE_API_KEY, {
     method: "POST",
@@ -81,6 +83,8 @@ async function sendLike(id) {
 
 // 이 브라우저에서 이미 공감했는지 기억하기 (localStorage = 브라우저 안의 작은 저장소)
 // 한계: 다른 브라우저·시크릿 창에서는 또 누를 수 있음 → 작동 원리 페이지에 적어 둠
+// [내 설명] 누적 숫자는 Firestore에 있고, localStorage에는 '이 브라우저에서 이 기사에 이미 공감했다'는 표시만 기억한다.
+//            그래서 같은 브라우저에서는 공감을 두 번 누를 수 없다.
 function hasLiked(id) {
   try { return localStorage.getItem("liked-" + id) === "1"; } catch (e) { return false; }
 }
@@ -129,6 +133,8 @@ function createLikeButton(article) {
 /* ② news.json 읽기
    fetch는 파일을 '요청'하고 바로 다음 줄로 넘어가는 비동기 함수라서,
    await로 "응답이 올 때까지 기다려"라고 알려 줌 */
+// [내 설명] 공공데이터 API를 직접 부르지 않고, 내가 미리 API로 받아서 만들어 올려 둔 news.json을 읽어 와
+//            기사 목록(경제 정책, 창업·중소기업)을 돌려준다.
 async function loadNews() {
   const response = await fetch("news.json");
 
@@ -152,6 +158,8 @@ function formatDate(dateText) {
    2단계부터는 API로 받은 바깥 글자가 들어오는데,
    textContent는 그 안에 <script> 같은 태그가 섞여 있어도
    '글자'로만 보여 주기 때문에 더 안전함 */
+// [내 설명] 기사 하나를 받아 카드를 만든다. 카드에는 분야, 제목, 요약(AI 요약 / 원문 일부 표시), 출처·날짜,
+//            원문 보기 버튼과 공감 버튼이 들어간다.
 function createCard(article, categoryKey) {
   // 카드 전체 틀
   const card = document.createElement("article");
@@ -227,6 +235,7 @@ function showError(message) {
 /* 전체 실행 순서를 담당하는 메인 함수
    try 안에서 오류가 나면 → catch로 넘어가서 안내 문구를 보여 줌
    (기획서 5장 '발표 당일 장애' 대응: 화면이 하얗게 비지 않도록) */
+// [내 설명] 페이지가 열리면 news.json과 공감 수를 동시에(Promise.all) 받고, 둘 다 받은 후에 카드를 화면에 펼친다.
 async function main() {
   try {
     // 뉴스와 공감 수를 동시에 읽기 시작해서, 둘 다 끝날 때까지 기다림 (따로 기다리는 것보다 빠름)

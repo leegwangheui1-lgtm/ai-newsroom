@@ -36,6 +36,7 @@ const AI_DELAY_MS = 4000; // 무료 한도(분당 요청 수)를 넘지 않도�
    .env 내용 예:  DATA_GO_KR_KEY=발급받은키
    키를 코드에 직접 쓰지 않고 .env에 따로 두는 이유:
    .gitignore에 .env를 적어 두면 GitHub에 올라가지 않음 (기획서 5장 'API 키 노출' 대응) */
+// [내 설명] .env 파일을 읽어서 공공데이터 API 키와 Gemini API 키를 꺼내 온다. (호출은 여기서 하지 않는다)
 function readEnv() {
   const env = {};
   if (!fs.existsSync(ENV_FILE)) return env;
@@ -116,6 +117,9 @@ const FIELD_CANDIDATES = {
 /* ② API 요청 보내기
    URLSearchParams가 한글·특수문자를 주소에 맞게 바꿔(인코딩) 줌
    → 그래서 인증키는 공공데이터포털의 'Decoding' 키를 넣어야 함 (두 번 인코딩 방지) */
+// [내 설명] 공공데이터 API에 기사 목록을 요청한다. 중기부는 XML이라 <item> 부분을 잘라 내고,
+//            재정경제부는 JSON 앞의 이상한 글자와 끝에 남는 쉼표를 고친 뒤 읽는다.
+//            그래도 못 읽으면 응답을 debug 파일로 저장해서 어디가 깨졌는지 보여 준다.
 async function requestAPI(category, sourceInfo, serviceKey) {
   const query = new URLSearchParams(Object.assign({ serviceKey: serviceKey }, sourceInfo.params));
   const response = await fetch(sourceInfo.url + "?" + query.toString(), {
@@ -298,6 +302,8 @@ function makeSummary(text) {
 }
 
 // ④ API 기사 하나 → 카드에 필요한 모양 (1단계부터 쓰던 news.json 형식 그대로)
+// [내 설명] API에서 받은 기사 하나를 news.json에 들어갈 모양(제목, 요약, 출처, 날짜, 링크)으로 바꾼다.
+//            화면에 카드를 그리는 건 이 함수가 아니라 script.js의 createCard()다.
 function toCardData(item, sourceInfo) {
   // 링크: 응답에 주소가 있으면 그대로, 없으면 SOURCES에 적어 둔 makeLink로 직접 만들기
   let link = decodeEntities(pickField(item, "link")).trim(); // &amp; → &
@@ -348,6 +354,8 @@ function sleep(ms) {
    - 원문 문장을 그대로 베끼지 않게 하고(공공누리 AI 조건: 원본과 실질적으로 같은 결과물 금지),
      원문에 없는 내용을 지어내지 않게 지시함
    - 성공하면 ["줄1", "줄2", "줄3"] 배열, 실패하면 오류를 던짐 */
+// [내 설명] Gemini에게 기사 제목과 본문을 보내 3줄 요약을 받는다. 한 모델이 503이나 시간 초과로 실패하면
+//            목록의 다음 모델로 넘어가고, 키가 틀리면(401) 바로 멈춘다. 다 실패하면 원문 일부를 대신 쓴다.
 async function summarizeWithAI(title, body, geminiKey) {
   const prompt =
     "다음은 정부 보도자료야. 대학생이 5초 안에 이해할 수 있게 한국어로 3줄 이내로 요약해 줘.\n" +
@@ -470,6 +478,7 @@ async function addAISummaries(news, geminiKey) {
 }
 
 // 전체 실행 순서를 담당하는 메인 함수
+// [내 설명] 두 분야 기사를 받아 요약하고 news.json으로 저장한다. API 요청이 실패하면 예전 기사를 그대로 유지한다.
 async function main() {
   const serviceKey = readEnv().DATA_GO_KR_KEY;
   if (!serviceKey) {
